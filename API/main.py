@@ -1,15 +1,29 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from PIL import Image
+from fastapi.middleware.cors import CORSMiddleware
 import tensorflow as tf
 import numpy as np
 import io
 
+from pathlib import Path
+
 app = FastAPI()
 
-# Load trained model
-model = tf.keras.models.load_model(
-    "../models/potato_model.keras"
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
+# Load trained model
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR.parent / "models" / "potato_model.keras"
+
+model = tf.keras.models.load_model(MODEL_PATH)
 
 # Class names (must match training order)
 CLASS_NAMES = [
